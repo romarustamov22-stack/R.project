@@ -123,6 +123,10 @@ textarea{width:100%;margin-top:8px;padding:12px;border-radius:3px;border:1px sol
 .gal img{width:100%;height:100%;object-fit:cover;display:block}
 .ph{position:relative;margin-top:10px}.ph img{width:100%;border-radius:10px;display:block}
 .ph button{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.75);border:1.5px solid #fff;color:#fff;border-radius:50%;width:32px;height:32px;font-size:16px}
+.pw{margin-bottom:10px}.pw .pc{margin-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0}
+.dbtn{width:100%;padding:10px;border:1.5px solid #5a0a08;border-top:0;border-radius:0 0 14px 14px;background:#0b0b0b;color:#fff;font:700 16px 'Oswald',Impact,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.pw.dn .pc,.pc.dn{background:linear-gradient(#0f3a1c,#0a1f10);border-color:#1f9d4a}
+.pw.dn .dbtn{background:#1f9d4a;border-color:#1f9d4a}
 #sp{position:fixed;inset:0;background:#000;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .7s}
 #sp img{width:min(78vw,380px);height:auto;animation:in 1.2s ease-out both}
 #sp.out{opacity:0;pointer-events:none}
@@ -218,7 +222,8 @@ function thumb(k,asp){const b=bnd(k),m=14,h=Math.max(b.y1-b.y0+2*m,asp>1?130:90)
 const chev='<span class="chv">›</span>';
 const PEN='<svg viewBox="0 0 24 24" width="22" height="22" fill="#e10600"><path d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75L3 17.25zM20.7 7.04a1 1 0 000-1.41l-2.34-2.34a1 1 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>';
 const DISK='<svg viewBox="0 0 24 24" width="22" height="22" fill="#fff"><path d="M17 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V7l-4-4zm-5 16a3 3 0 110-6 3 3 0 010 6zM15 9H5V5h10v4z"/></svg>';
-function exCard(k,i,e){return `<button class="pc" onclick="editEx('${k}',${i})"><span class="th">${thumb(k,1)}</span><span class="pn"><b>${escH(e.n)}</b><span class="mu">${exLine(e)}</span></span>${chev}</button>`}
+function exCard(k,i,e){return `<div class="pw ${e.done?'dn':''}"><button class="pc" onclick="editEx('${k}',${i})"><span class="th">${thumb(k,1)}</span><span class="pn"><b>${escH(e.n)}</b><span class="mu">${exLine(e)}</span></span>${chev}</button><button class="dbtn" onclick="togDone('${k}',${i})">${e.done?'✓ Выполнено':'Выполнить'}</button></div>`}
+function togDone(k,i){const e=ensure(pd).ex[k][i];e.done=!e.done;save();render()}
 function wk(n){pw+=n;const d=new Date(pd+'T12:00:00');d.setDate(d.getDate()+7*n);pd=ymd(d);render()}
 function planPage(){
  const sd=new Date(pd+'T12:00:00'),D=wday(pd);
@@ -227,7 +232,7 @@ function planPage(){
   return `<button class="bk" onclick="pp=null;render()">‹ Назад</button><div class="tt"><span>${MU[pp]}</span></div><p class="mu" style="text-align:center;margin:0 0 8px">${sd.getDate()} ${MG[sd.getMonth()]}</p><div class="hero">${thumb(pp,1.8)}</div>${a.length?a.map((e,i)=>exCard(pp,i,e)).join(''):'<p class="mu" style="text-align:center">Упражнений пока нет.</p>'}<button class="eb" style="width:92%" onclick="openPick()">Добавить упражнения</button>`}
  const t=new Date(),base=new Date(t);base.setDate(t.getDate()-dow(t)+pw*7);
  let w='';for(let i=0;i<7;i++){const d=new Date(base);d.setDate(base.getDate()+i);const k=ymd(d);w+=`<button class="wd ${k===pd?'t':''} ${wday(k).parts.length?'lg':''}" onclick="pd='${k}';render()"><span>${DS[i]}</span><i>${d.getDate()}</i></button>`}
- const parts=D.parts.map(k=>{const n=(D.ex[k]||[]).length;return `<button class="pc" onclick="pp='${k}';render();scrollTo(0,0)"><span class="th">${thumb(k,1)}</span><span class="pn"><b>${MU[k]}</b><span class="mu">${n?n+' '+plu(n,['упражнение','упражнения','упражнений']):'Упражнений нет'}</span></span>${chev}</button>`}).join('');
+ const parts=D.parts.map(k=>{const n=(D.ex[k]||[]).length,dn=(D.ex[k]||[]).filter(x=>x.done).length;return `<button class="pc${n&&dn===n?' dn':''}" onclick="pp='${k}';render();scrollTo(0,0)"><span class="th">${thumb(k,1)}</span><span class="pn"><b>${MU[k]}</b><span class="mu">${n?n+' '+plu(n,['упражнение','упражнения','упражнений'])+(dn?' • выполнено '+dn:''):'Упражнений нет'}</span></span>${chev}</button>`}).join('');
  const all=D.parts.flatMap(k=>(D.ex[k]||[]).map((e,i)=>exCard(k,i,e)));
  return `<div class="tt"><span>План тренировок</span></div><div class="mr"><button onclick="wk(-1)">‹</button><span>${MN[base.getMonth()]} ${base.getFullYear()}</span><button onclick="wk(1)">›</button></div><div class="wk">${w}</div><div class="tt"><span>Тренировка на ${sd.getDate()} число</span></div><button class="eb" style="width:84%" onclick="openParts()"><span style="color:#e10600;font-size:30px;line-height:1">+</span>Добавить${PEN}</button>${D.parts.length?`<div class="tt"><span>Части тела</span></div>${parts}`:'<p class="mu" style="text-align:center">На этот день тренировки нет. Нажмите «Добавить».</p>'}${all.length?`<div class="tt"><span>Упражнения</span></div>${all.join('')}`:''}`}
 function partsHtml(){return `<div class="sht"><b>Выбери части тела</b><button class="x" onclick="closeM()" aria-label="Закрыть">✕</button></div><div class="mg">${NM.map((k,i)=>`<button class="mi ${pdraft.includes(k)?'on':''}" data-k="${k}" onclick="ptg('${k}')"><span class="rc"></span>${i+1}. ${MU[k]}</button>`).join('')}</div><button class="sv" onclick="saveParts()">${DISK}Сохранить</button>`}
@@ -245,7 +250,7 @@ function showForm(){modal(`<div class="sht"><b>${escH(fm.name)}</b><button class
 function readF(){fm.reps=$('#fRp').value;fm.sets=$('#fSt').value;fm.kg=$('#fKg').value}
 function saveEx(){readF();const reps=Math.round(parseFloat(fm.reps)||0),sets=Math.round(parseFloat(fm.sets)||0),kg=parseFloat(fm.kg)||0;
  if(reps<1||sets<1){$('#fe').textContent='Укажите повторения и подходы';return}
- const D=ensure(pd),a=D.ex[fm.k]=D.ex[fm.k]||[],o={n:fm.name,reps,sets,kg};fm.idx>=0?a[fm.idx]=o:a.push(o);if(fm.idx<0){S.lib=S.lib||[];if(!S.lib.some(e=>e.n===fm.name&&e.g===fm.k))S.lib.push({n:fm.name,g:fm.k})}save();closeM();render()}
+ const D=ensure(pd),a=D.ex[fm.k]=D.ex[fm.k]||[],o={n:fm.name,reps,sets,kg,done:fm.idx>=0?!!(a[fm.idx]&&a[fm.idx].done):false};fm.idx>=0?a[fm.idx]=o:a.push(o);if(fm.idx<0){S.lib=S.lib||[];if(!S.lib.some(e=>e.n===fm.name&&e.g===fm.k))S.lib.push({n:fm.name,g:fm.k})}save();closeM();render()}
 function delEx(){readF();if(!fm.del){fm.del=true;showForm();return}const a=ensure(pd).ex[fm.k];a.splice(fm.idx,1);save();closeM();render()}
 let eg='all',lf=null;
 function exPage(){const L=S.lib||[],list=L.map((e,i)=>({e,i})).filter(x=>eg==='all'||x.e.g===eg);
